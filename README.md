@@ -11,6 +11,7 @@ The project implements an end-to-end machine learning pipeline consisting of aud
 ## Dataset
 
 ### CREMA-D
+https://www.kaggle.com/datasets/orvile/crema-d-emotional-multimodal-dataset
 
 CREMA-D is a multimodal emotion recognition dataset containing recordings of actors expressing various emotions through speech and facial expressions.
 
