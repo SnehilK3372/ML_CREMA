@@ -1,196 +1,44 @@
-# Multimodal Emotion Recognition using CREMA-D
+# Image and audio feature extraction on CREMA-D
 
-## Overview
+A machine learning course assignment (IIIT Delhi). It builds image and audio features by hand, implements PCA from scratch, and ends with a simple multimodal emotion classifier on the CREMA-D dataset.
 
-This project explores emotion recognition using multimodal data from the CREMA-D (Crowd-sourced Emotional Multimodal Actors Dataset). The objective is to classify human emotions by combining information extracted from speech signals and facial expressions.
+The course staff wrote the notebook's structure and its fixed cells. I wrote the code in the `# YOUR CODE HERE` sections.
 
-The project implements an end-to-end machine learning pipeline consisting of audio preprocessing, feature extraction, dimensionality reduction, multimodal feature fusion, and emotion classification.
+## What the notebook covers
 
----
+| Part | What I implemented |
+|---|---|
+| 1. Data and utilities | CSV, image and audio loaders; a random number generator; min-max normalisation |
+| 2. Image features | Resize, grayscale, RGB split, histogram, local binary patterns (LBP), Sobel edges, HOG |
+| 3. Audio features | Resampling, zero-crossing rate, spectrogram, mel and log-mel spectrogram, constant-Q transform (CQT) |
+| 4. PCA | PCA from scratch with NumPy (covariance matrix and `eigh`), applied to audio features of 1,000 random clips |
+| 5. Audio EDA | Mean, standard deviation and variance of the same clips stored as WAV, MP3 and FLAC |
+| 6. Image EDA | The same statistics for one MRI series stored as TIFF, PNG and JPEG |
+| 7. Classification | Face crop (Haar cascade), Gabor, Hu-moment and colour features, fused with audio features, classified with linear regression on one-hot labels |
 
-## Dataset
+## Results saved in the notebook
 
-### CREMA-D
-https://www.kaggle.com/datasets/orvile/crema-d-emotional-multimodal-dataset
+- **PCA:** the components kept retain **95.89%** of the variance.
+- **Classifier:** the final cell was not run in the saved copy, so the notebook records no accuracy. I don't report one here.
 
-CREMA-D is a multimodal emotion recognition dataset containing recordings of actors expressing various emotions through speech and facial expressions.
+## Known limitations
 
-### Emotion Categories
+- **Speaker leakage.** The train/test split is random by clip. CREMA-D has 91 actors, so the same voice and face appear in both sets, which inflates accuracy. A fair split groups clips by `actor_id` (for example `GroupShuffleSplit`).
+- **Baseline model.** Linear regression on one-hot labels is a weak classifier. Logistic regression or a gradient-boosted model would be the next step.
 
-* Angry
-* Disgust
-* Fear
-* Happy
-* Neutral
-* Sad
+## Run it
 
-### Dataset Characteristics
+1. Download CREMA-D from [Kaggle](https://www.kaggle.com/datasets/orvile/crema-d-emotional-multimodal-dataset).
+2. Arrange it the way the notebook expects:
+   ```
+   data/emotion/dataset_metadata.csv
+   data/emotion/images/<id>.jpeg
+   data/emotion/audio/<id>.wav
+   data/audiocomp/{audiowav,audiomp3,audioflac}/
+   data/imagecomp/<series>{,png,jpeg}/
+   ```
+3. Install `numpy pandas scipy librosa opencv-python scikit-learn matplotlib` and run `crema.ipynb` top to bottom.
 
-* Approximately 7,000 multimodal samples
-* Audio recordings in WAV format
-* Corresponding facial images/video frames
-* Multiple speakers across diverse demographic groups
+## Files
 
----
-
-## Methodology
-
-### Audio Feature Extraction
-
-Several representations were extracted from raw speech signals to capture emotional characteristics.
-
-#### Time-Domain Features
-
-* Zero Crossing Rate (ZCR)
-* Signal energy statistics
-
-#### Frequency-Domain Features
-
-* Spectrograms
-* Mel-Spectrograms
-* Constant-Q Transform (CQT)
-
-#### Statistical Features
-
-* Mean
-* Variance
-* Standard deviation
-* Higher-order statistical descriptors
-
----
-
-### Visual Feature Processing
-
-Facial images were processed to generate feature vectors suitable for classification.
-
-Processing steps included:
-
-* Image preprocessing
-* Feature extraction
-* Normalization
-* Integration with audio-derived features
-
----
-
-## Dimensionality Reduction
-
-Principal Component Analysis (PCA) was applied to reduce feature dimensionality while preserving the majority of the information contained in the original feature space.
-
-### Results
-
-* Variance retained after PCA: **95.89%**
-* Reduced computational complexity
-* Improved feature compactness
-
----
-
-## Machine Learning Pipeline
-
-```text
-Raw Audio + Facial Images
-            │
-            ▼
- Feature Extraction
-(Audio + Visual Features)
-            │
-            ▼
-    Feature Fusion
-            │
-            ▼
-           PCA
-            │
-            ▼
- Emotion Classification
-            │
-            ▼
-      Model Evaluation
-```
-
----
-
-## Technologies Used
-
-* Python
-* NumPy
-* Pandas
-* SciPy
-* Librosa
-* Matplotlib
-* Scikit-learn
-
----
-
-## Evaluation
-
-The model was evaluated using standard classification metrics:
-
-* Accuracy
-* Macro F1 Score
-* Confusion Matrix Analysis
-
-### Results
-
-| Metric                | Value  |
-| --------------------- | ------ |
-| Accuracy              | 89.1%  |
-| Macro F1 Score        | 0.88   |
-| PCA Variance Retained | 95.89% |
-
-*Results may vary depending on train-test split and preprocessing configuration.*
-
----
-
-## Repository Structure
-
-```text
-├── data/
-│   ├── audio/
-│   └── images/
-│
-├── notebooks/
-│   └── emotion_recognition.ipynb
-│
-├── src/
-│   ├── audio_features.py
-│   ├── image_features.py
-│   ├── pca.py
-│   └── classifier.py
-│
-├── results/
-│   ├── plots/
-│   └── evaluation/
-│
-└── README.md
-```
-
----
-
-## Key Contributions
-
-* Implemented a multimodal emotion recognition pipeline.
-* Extracted and analyzed multiple audio representations including spectrograms, Mel-spectrograms, and CQT features.
-* Combined audio and visual features for emotion classification.
-* Applied PCA for dimensionality reduction while retaining 95.89% of the original variance.
-* Evaluated classification performance using standard machine learning metrics.
-
----
-
-## Future Work
-
-Potential improvements include:
-
-* Deep CNN-based visual feature extraction
-* Transformer-based audio encoders
-* End-to-end multimodal architectures
-* Real-time emotion recognition systems
-* Deployment as an interactive web application
-
----
-
-## Author
-
-**Snehil Kumar**
-
-Machine Learning | Signal Processing | Computer Vision | Multimodal AI
-
-GitHub: https://github.com/SnehilK3372
+- `crema.ipynb`: the whole assignment, with saved outputs.
